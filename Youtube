@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Link Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--muted:#9aa8c4;--accent:#7c9cff;--line:#27334c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#182746 0,#090d18 58%);font-family:system-ui,Arial,sans-serif;color:#f4f7ff;display:grid;place-items:center;padding:22px}
+main{width:min(760px,100%);background:#101829eF;border:1px solid var(--line);border-radius:24px;padding:clamp(20px,5vw,38px);box-shadow:0 22px 80px #0008}
+.brand{color:var(--accent);font-weight:800;letter-spacing:.12em;font-size:12px}h1{font-size:clamp(28px,6vw,42px);margin:10px 0 8px}p{color:var(--muted);line-height:1.6}
+.inputrow{display:flex;gap:10px;margin:24px 0 16px;flex-wrap:wrap}input{flex:1;min-width:180px;background:#080e1b;border:1px solid var(--line);border-radius:12px;padding:15px;color:white;font-size:16px;outline:none}input:focus{border-color:var(--accent)}
+button,.link{border:0;border-radius:12px;padding:14px 18px;background:var(--accent);color:#071020;font-weight:750;text-decoration:none;cursor:pointer}
+#preview{display:none;margin-top:20px}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#05080f}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.link.secondary{background:#202c43;color:#eaf0ff}
+.note{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;font-size:13px}
+.status{min-height:22px;color:#ffcc80;font-size:14px}
+</style>
+</head>
+<body><main>
+<div class="brand">BHUVl • VIDEO LINK HUB</div>
+<h1>YouTube Link Preview</h1>
+<p>लिंक डालो और वीडियो का प्रीव्यू देखो। अपने वीडियो की डाउनलोड कॉपी YouTube Studio से प्राप्त कर सकते हो।</p>
+<div class="inputrow">
+<input id="url" type="url" placeholder="YouTube video link paste karo…" aria-label="YouTube URL">
+<button id="show">Preview</button>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+<section id="preview">
+<iframe id="player" title="YouTube video preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+<div class="actions">
+<a class="link" id="open" target="_blank" rel="noopener">YouTube पर खोलें</a>
+<a class="link secondary" href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio</a>
+</div>
+</section>
+<div class="note"><b>ध्यान दें:</b> यह पेज YouTube वीडियो डाउनलोड नहीं करता। केवल अपने अपलोड किए हुए वीडियो या जिनके लिए डाउनलोड की अनुमति है, उन्हीं की कॉपी लें। YouTube Studio में Content → वीडियो के मेन्यू → Download विकल्प देखें।</div>
+</main>
+<script>
+const input=document.getElementById('url'),status=document.getElementById('status'),section=document.getElementById('preview'),player=document.getElementById('player'),open=document.getElementById('open');
+function getId(raw){
+ try{
+  const u=new URL(raw);
+  if(u.hostname==='youtu.be') return u.pathname.slice(1).split('/')[0];
+  if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)){
+   if(u.pathname==='/watch') return u.searchParams.get('v');
+   const m=u.pathname.match(/^\/(embed|shorts|live)\/([^/?]+)/); if(m)return m[2];
+  }
+ }catch(e){}
+ return null;
+}
+document.getElementById('show').addEventListener('click',()=>{
+ const id=getId(input.value.trim());
+ if(!id || !/^[\w-]{11}$/.test(id)){status.textContent='सही YouTube वीडियो लिंक डालो।';section.style.display='none';return;}
+ status.textContent='';player.src='https://www.youtube-nocookie.com/embed/'+id;open.href='https://www.youtube.com/watch?v='+id;section.style.display='block';
+});
+input.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('show').click()});
+</script></body></html>
